@@ -57,16 +57,25 @@ if "ausgaben" not in st.session_state:
         {"name": "Mobilität", "betrag": 300.0, "zeitraum": "Monat"},
     ]
 
-# --- 1. BRUTTOGEHALT (nur ein einzelnes Eingabefeld) ---
-st.subheader("1. Monatliches Bruttogehalt")
-brutto_monat = st.number_input(
-    "Monatliches Bruttogehalt (€)",
-    min_value=0.0,
-    value=3500.0,
-    step=50.0,
-    format="%.2f",
-    label_visibility="collapsed",
-)
+# --- 1. BRUTTOGEHALT (halb so breit + Zeitraum-Auswahl daneben) ---
+st.subheader("1. Bruttogehalt")
+col_g1, col_g2 = st.columns([1, 1])
+with col_g1:
+    brutto_eingabe = st.number_input(
+        "Bruttogehalt (€)",
+        min_value=0.0,
+        value=3500.0,
+        step=50.0,
+        format="%.2f",
+        label_visibility="collapsed",
+    )
+with col_g2:
+    gehalt_zeitraum = st.selectbox(
+        "Zeitraum Gehalt",
+        options=["Monat", "Jahr"],
+        index=0,
+        label_visibility="collapsed",
+    )
 
 col_opt1, col_opt2 = st.columns(2)
 kirchensteuer = col_opt1.checkbox("Kirchensteuer (9 %)", value=False)
@@ -90,7 +99,7 @@ if st.button("+ Kostenpunkt hinzufügen"):
     st.rerun()
 
 # --- 3. BERECHNUNG ---
-brutto_jahr = brutto_monat * 12.0
+brutto_jahr = brutto_eingabe * FAKTOREN[gehalt_zeitraum]
 steuern_jahr, sozialabgaben_jahr, netto_jahr = berechne_abgaben_2026(brutto_jahr, kirchensteuer, kinderlos)
 
 ausgaben_jahr = sum(item["betrag"] * FAKTOREN[item["zeitraum"]] for item in st.session_state.ausgaben)
