@@ -49,34 +49,24 @@ def berechne_abgaben_2026(brutto_jahr: float, kirchensteuer: bool = False, kinde
 FAKTOREN = {"Woche": 52, "Monat": 12, "Jahr": 1}
 ZEITRAEUME = ["Woche", "Monat", "Jahr"]
 
-# Startwerte im Session-State anlegen
-if "einnahmen" not in st.session_state:
-    st.session_state.einnahmen = [
-        {"name": "Gehalt (Brutto)", "betrag": 3500.0, "zeitraum": "Monat", "steuerpflichtig": True},
-    ]
-
 if "ausgaben" not in st.session_state:
     st.session_state.ausgaben = [
-        {"name": "Wohnkosten", "betrag": 950.0, "zeitraum": "Monat"},
-        {"name": "Abos", "betrag": 65.0, "zeitraum": "Monat"},
-        {"name": "Essen", "betrag": 90.0, "zeitraum": "Woche"},
-        {"name": "Mobilität", "betrag": 1200.0, "zeitraum": "Jahr"},
+        {"name": "Wohnen", "betrag": 1000.0, "zeitraum": "Monat"},
+        {"name": "Verträge", "betrag": 500.0, "zeitraum": "Monat"},
+        {"name": "Essen", "betrag": 500.0, "zeitraum": "Monat"},
+        {"name": "Mobilität", "betrag": 300.0, "zeitraum": "Monat"},
     ]
 
-# --- 1. EINNAHMEN ---
-st.subheader("1. Einnahmen")
-for i, item in enumerate(st.session_state.einnahmen):
-    c1, c2, c3, c4 = st.columns([3, 2, 2, 1])
-    item["name"] = c1.text_input("Name", value=item["name"], key=f"ein_name_{i}", label_visibility="collapsed")
-    item["betrag"] = c2.number_input("€", min_value=0.0, value=float(item["betrag"]), step=50.0, key=f"ein_bet_{i}", label_visibility="collapsed")
-    item["zeitraum"] = c3.selectbox("Zeit", ZEITRAEUME, index=ZEITRAEUME.index(item["zeitraum"]), key=f"ein_zeit_{i}", label_visibility="collapsed")
-    if c4.button("🗑️", key=f"ein_del_{i}") and len(st.session_state.einnahmen) > 1:
-        st.session_state.einnahmen.pop(i)
-        st.rerun()
-
-if st.button("+ Einnahme hinzufügen"):
-    st.session_state.einnahmen.append({"name": "Nebeneinkommen", "betrag": 0.0, "zeitraum": "Monat", "steuerpflichtig": True})
-    st.rerun()
+# --- 1. BRUTTOGEHALT (nur ein einzelnes Eingabefeld) ---
+st.subheader("1. Monatliches Bruttogehalt")
+brutto_monat = st.number_input(
+    "Monatliches Bruttogehalt (€)",
+    min_value=0.0,
+    value=3500.0,
+    step=50.0,
+    format="%.2f",
+    label_visibility="collapsed",
+)
 
 col_opt1, col_opt2 = st.columns(2)
 kirchensteuer = col_opt1.checkbox("Kirchensteuer (9 %)", value=False)
@@ -100,7 +90,7 @@ if st.button("+ Kostenpunkt hinzufügen"):
     st.rerun()
 
 # --- 3. BERECHNUNG ---
-brutto_jahr = sum(item["betrag"] * FAKTOREN[item["zeitraum"]] for item in st.session_state.einnahmen)
+brutto_jahr = brutto_monat * 12.0
 steuern_jahr, sozialabgaben_jahr, netto_jahr = berechne_abgaben_2026(brutto_jahr, kirchensteuer, kinderlos)
 
 ausgaben_jahr = sum(item["betrag"] * FAKTOREN[item["zeitraum"]] for item in st.session_state.ausgaben)
